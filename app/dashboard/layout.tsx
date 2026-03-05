@@ -13,6 +13,8 @@ import {
     SidebarProvider,
     SidebarTrigger,
 } from "@/components/ui/sidebar"
+import { ToastContainer } from "react-toastify";
+import { Toaster } from "sonner";
 export default function DashboardLayout(
     { children, analytics, users, modal }: { children: React.ReactNode; analytics: React.ReactNode; users: React.ReactNode; modal: React.ReactNode }
 ) {
@@ -42,10 +44,15 @@ export default function DashboardLayout(
                         </div>
                     </header>
                     <div className="flex flex-1 flex-col gap-4 p-4">
+
                         {children}
+                        <ToastContainer
+                            position="top-right"
+                            autoClose={3000}
+                        />
                         {analytics}
                         {users}
-                        {modal }
+                        {modal}
                         <div className="bg-muted/50 min-h-[100vh] flex-1 rounded-xl md:min-h-min" />
                     </div>
                 </SidebarInset>

@@ -1,3 +1,4 @@
+"use client"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
@@ -10,15 +11,44 @@ import {
 import {
   Field,
   FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import * as z from "zod";
+import { Controller, useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { da, fi } from "zod/locales"
+
+//1. defind login validation
+const loginRule = z.object({
+  email : z
+  .email("Invalid email, Please Try again"),
+  password : z
+  .string()
+  .min(8,"password must be 8 character")
+  .regex(/[a-z]/, "password at least 1 letter lowercase")
+  .regex(/[A-Z]/, "password at least 1 letter uppercase")
+  .regex(/[0-9]/, "password at least 1 number")
+  .regex(/[^a-zA-Z0-9\s]/,  "password at least 1 special character")
+})
+
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const form = useForm<z.infer<typeof loginRule>>({
+    resolver : zodResolver(loginRule),
+    defaultValues :{
+      email: "",
+      password : ""
+    }
+  })
+  function onLoginSubmit(data: z.infer<typeof loginRule>){
+    console.log(data)
+  }
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
@@ -29,18 +59,33 @@ export function LoginForm({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form>
+          <form onSubmit={form.handleSubmit(onLoginSubmit)}>
             <FieldGroup>
-              <Field>
+              <Controller
+              name="email"
+              control={form.control}
+              render={({field, fieldState})=>(
+                <Field data-invalid = {fieldState.invalid}>
                 <FieldLabel htmlFor="email">Email</FieldLabel>
                 <Input
+                {...field}
                   id="email"
-                  type="email"
+                 
                   placeholder="m@example.com"
-                  required
                 />
+                {
+                  fieldState.invalid &&(
+                    <FieldError errors={[fieldState.error]}/>
+                  )
+                }
               </Field>
-              <Field>
+              )}
+              />
+             <Controller
+             name="password"
+             control={form.control}
+             render={({field, fieldState})=>(
+               <Field data-invalid= {fieldState.error}>
                 <div className="flex items-center">
                   <FieldLabel htmlFor="password">Password</FieldLabel>
                   <a
@@ -50,8 +95,15 @@ export function LoginForm({
                     Forgot your password?
                   </a>
                 </div>
-                <Input id="password" type="password" required />
+                <Input {...field} id="password"  />
+                {
+                  fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]}/>
+                  )
+                }
               </Field>
+             )}
+             />
               <Field>
                 <Button type="submit">Login</Button>
                 <Button variant="outline" type="button">

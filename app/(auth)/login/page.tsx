@@ -1,9 +1,13 @@
-import ILoginForm from "@/components/form/loginForm";
+import { LoginForm } from "@/components/login-form";
 
 export default function LoginPage(){
     return(
         <>
-           <ILoginForm />
+           <main className="h-screen flex align-center justify-center ">
+                <div className="w-xl">
+                    <LoginForm />
+                </div>
+           </main>
         </>
     )
 }
